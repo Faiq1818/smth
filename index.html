@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Semafor Express — MediaPipe Pose (CPU) + Three.js</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D Three.js Canvas Mount -->
+      <div id="scene-container" aria-label="Arena Rel Kereta 3D"></div>
+
+      <!-- Top HUD Bar -->
+      <header class="hud-top">
+        <div class="brand-card">
+          <h1>SEMAFOR EXPRESS</h1>
+          <span class="badge" id="engine-badge">MediaPipe Pose (CPU)</span>
+        </div>
+
+        <div class="stats-bar">
+          <div class="stat-pill">
+            <span class="stat-label">SKOR</span>
+            <strong class="stat-value" id="hud-score">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">KERETA AMAN</span>
+            <strong class="stat-value" id="hud-cleared">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">WESEL</span>
+            <strong class="stat-value" id="hud-switch">KIRI</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">SINYAL</span>
+            <strong class="stat-value signal-go" id="hud-signal">JALAN</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Bottom-Left Legend / Controls -->
+      <aside class="hud-legend">
+        <h2>Pose Semafor (Tangan Kosong)</h2>
+        <ul>
+          <li data-cmd="LEFT">
+            <span class="pose-icon">↖</span>
+            <div>
+              <strong>KIRI</strong>
+              <small>Angkat tangan kiri saja · Keyboard [A]</small>
+            </div>
+          </li>
+          <li data-cmd="RIGHT">
+            <span class="pose-icon">↗</span>
+            <div>
+              <strong>KANAN</strong>
+              <small>Angkat tangan kanan saja · Keyboard [D]</small>
+            </div>
+          </li>
+          <li data-cmd="STOP">
+            <span class="pose-icon">↔</span>
+            <div>
+              <strong>STOP (T-Pose)</strong>
+              <small>Kedua tangan lurus samping · Keyboard [S]</small>
+            </div>
+          </li>
+          <li data-cmd="GO">
+            <span class="pose-icon">🙌</span>
+            <div>
+              <strong>JALAN (V-Up)</strong>
+              <small>Kedua tangan angkat ke atas · Keyboard [W]</small>
+            </div>
+          </li>
+        </ul>
+        <div class="legend-actions">
+          <button id="btn-recalibrate" type="button" disabled>
+            Mulai Ulang [R]
+          </button>
+          <button id="btn-toggle-mask" type="button" disabled>
+            Skeleton Debug: OFF
+          </button>
+        </div>
+      </aside>
+
+      <!-- Bottom-Right Camera + Polar Compass Overlay -->
+      <aside class="hud-camera">
+        <div class="camera-header">
+          <span id="cv-status-text">Memuat MediaPipe...</span>
+          <span id="cv-fps-text">-- ms</span>
+        </div>
+        <div class="camera-stage">
+          <video id="webcam-video" autoplay playsinline muted></video>
+          <canvas id="hud-overlay-canvas" width="320" height="240"></canvas>
+        </div>
+        <div class="zone-meters">
+          <div class="meter">
+            <span>KIRI</span>
+            <div class="meter-track"><div class="meter-fill" id="meter-left"></div></div>
+          </div>
+          <div class="meter">
+            <span>ATAS-L</span>
+            <div class="meter-track"><div class="meter-fill" id="meter-up-left"></div></div>
+          </div>
+          <div class="meter">
+            <span>ATAS-R</span>
+            <div class="meter-track"><div class="meter-fill" id="meter-up-right"></div></div>
+          </div>
+          <div class="meter">
+            <span>KANAN</span>
+            <div class="meter-track"><div class="meter-fill" id="meter-right"></div></div>
+          </div>
+        </div>
+        <label class="sensitivity-row" for="sensitivity-slider">
+          <span>Sensitivitas</span>
+          <input
+            id="sensitivity-slider"
+            type="range"
+            min="0.6"
+            max="1.6"
+            step="0.05"
+            value="1.0"
+          />
+          <strong id="sensitivity-value">1.00x</strong>
+        </label>
+      </aside>
+
+      <!-- Modal Overlay: Loading / Calibration / Game Over -->
+      <section class="modal-backdrop" id="modal-overlay">
+        <div class="modal-card">
+          <h2 id="modal-title">Inisialisasi Semafor Express</h2>
+          <p id="modal-message">
+            Menyiapkan MediaPipe Pose...
+          </p>
+          <div class="progress-track" id="modal-progress-wrap">
+            <div class="progress-fill" id="modal-progress-bar"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-primary-action" type="button" hidden>Mulai</button>
+            <button id="btn-keyboard-only" type="button" class="btn-secondary" hidden>
+              Main Pakai Keyboard Saja
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
